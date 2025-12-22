@@ -42,7 +42,7 @@ class HolidayControllerTest {
         );
         when(service.loadHolidays(any(Path.class))).thenReturn(data);
 
-        List<Holiday> result = controller.getMandatoryHolidays().getBody();
+        List<Holiday> result = controller.getMandatoryHolidays(0).getBody();
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -63,7 +63,7 @@ class HolidayControllerTest {
         );
         when(service.loadHolidays(any(Path.class))).thenReturn(data);
 
-        List<Holiday> result = controller.getFloatingHolidays().getBody();
+        List<Holiday> result = controller.getFloatingHolidays(0).getBody();
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -86,7 +86,7 @@ class HolidayControllerTest {
         );
         when(service.loadHolidays(any(Path.class))).thenReturn(data);
 
-        List<Holiday> result = controller.getMandatoryHolidaysByMonth(5).getBody();
+        List<Holiday> result = controller.getMandatoryHolidaysByMonth(5, 0).getBody();
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -111,7 +111,7 @@ class HolidayControllerTest {
         );
         when(service.loadHolidays(any(Path.class))).thenReturn(data);
 
-        List<Holiday> result = controller.getFloatingHolidaysByMonth(7).getBody();
+        List<Holiday> result = controller.getFloatingHolidaysByMonth(7, 0).getBody();
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -133,7 +133,7 @@ class HolidayControllerTest {
         );
         when(service.loadHolidays(any(Path.class))).thenReturn(data);
 
-        List<Holiday> result = controller.searchHolidaysByName("FEST").getBody();
+        List<Holiday> result = controller.searchHolidaysByName("FEST", 0).getBody();
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -152,7 +152,7 @@ class HolidayControllerTest {
                 createHoliday("Event", 2024, 5, 5, "Bangalore", Holiday.Type.MANDATORY)
         ));
 
-        List<Holiday> result = controller.getMandatoryHolidaysByMonth(13).getBody();
+        List<Holiday> result = controller.getMandatoryHolidaysByMonth(13, 0).getBody();
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
@@ -170,7 +170,7 @@ class HolidayControllerTest {
                 createHoliday("Some Event", 2024, 1, 10, "Bangalore", Holiday.Type.MANDATORY)
         ));
 
-        List<Holiday> result = controller.searchHolidaysByName("xyz").getBody();
+        List<Holiday> result = controller.searchHolidaysByName("xyz", 0).getBody();
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
@@ -186,6 +186,6 @@ class HolidayControllerTest {
 
         when(service.loadHolidays(any(Path.class))).thenThrow(new IOException("failed to read"));
 
-        assertThrows(IOException.class, controller::getMandatoryHolidays);
+        assertThrows(IOException.class, () -> controller.getMandatoryHolidays(0));
     }
 }

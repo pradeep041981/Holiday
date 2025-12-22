@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
@@ -47,76 +48,95 @@ public class HolidayController {
     }
 
     /**
-     * Retrieves all mandatory holidays.
+     * Retrieves all mandatory holidays with pagination.
      *
-     * @return HTTP 200 with a list of {@link Holiday} entries whose type is {@link Holiday.Type#MANDATORY}
+     * @param page the page number (0-based)
+     * @return HTTP 200 with a paginated list of {@link Holiday} entries whose type is {@link Holiday.Type#MANDATORY}
      * @throws IOException if the holidays file cannot be read or parsed
      */
     @GetMapping("/mandatory")
-    public ResponseEntity<List<Holiday>> getMandatoryHolidays() throws IOException {
+    public ResponseEntity<List<Holiday>> getMandatoryHolidays(@RequestParam(defaultValue = "0") int page) throws IOException {
+        int pageSize = 10;
         List<Holiday> holidays = holidayService.loadHolidays(holidaysFile).stream()
                 .filter(h -> h.getType() == Holiday.Type.MANDATORY)
+                .skip((long) page * pageSize)
+                .limit(pageSize)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(holidays);
     }
 
     /**
-     * Retrieves all floating holidays.
+     * Retrieves all floating holidays with pagination.
      *
-     * @return HTTP 200 with a list of {@link Holiday} entries whose type is {@link Holiday.Type#FLOATING}
+     * @param page the page number (0-based)
+     * @return HTTP 200 with a paginated list of {@link Holiday} entries whose type is {@link Holiday.Type#FLOATING}
      * @throws IOException if the holidays file cannot be read or parsed
      */
     @GetMapping("/floating")
-    public ResponseEntity<List<Holiday>> getFloatingHolidays() throws IOException {
+    public ResponseEntity<List<Holiday>> getFloatingHolidays(@RequestParam(defaultValue = "0") int page) throws IOException {
+        int pageSize = 10;
         List<Holiday> holidays = holidayService.loadHolidays(holidaysFile).stream()
                 .filter(h -> h.getType() == Holiday.Type.FLOATING)
+                .skip((long) page * pageSize)
+                .limit(pageSize)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(holidays);
     }
 
     /**
-     * Retrieves mandatory holidays for a given month.
+     * Retrieves mandatory holidays for a given month with pagination.
      *
      * @param month the month number (1–12)
-     * @return HTTP 200 with a list of mandatory holidays in the specified month; an empty list if none match
+     * @param page the page number (0-based)
+     * @return HTTP 200 with a paginated list of mandatory holidays in the specified month; an empty list if none match
      * @throws IOException if the holidays file cannot be read or parsed
      */
     @GetMapping("/mandatory/month/{month}")
-    public ResponseEntity<List<Holiday>> getMandatoryHolidaysByMonth(@PathVariable int month) throws IOException {
+    public ResponseEntity<List<Holiday>> getMandatoryHolidaysByMonth(@PathVariable int month, @RequestParam(defaultValue = "0") int page) throws IOException {
+        int pageSize = 10;
         List<Holiday> holidays = holidayService.loadHolidays(holidaysFile).stream()
                 .filter(h -> h.getType() == Holiday.Type.MANDATORY && h.getDate().getMonthValue() == month)
+                .skip((long) page * pageSize)
+                .limit(pageSize)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(holidays);
     }
 
     /**
-     * Retrieves floating holidays for a given month.
+     * Retrieves floating holidays for a given month with pagination.
      *
      * @param month the month number (1–12)
-     * @return HTTP 200 with a list of floating holidays in the specified month; an empty list if none match
+     * @param page the page number (0-based)
+     * @return HTTP 200 with a paginated list of floating holidays in the specified month; an empty list if none match
      * @throws IOException if the holidays file cannot be read or parsed
      */
     @GetMapping("/floating/month/{month}")
-    public ResponseEntity<List<Holiday>> getFloatingHolidaysByMonth(@PathVariable int month) throws IOException {
+    public ResponseEntity<List<Holiday>> getFloatingHolidaysByMonth(@PathVariable int month, @RequestParam(defaultValue = "0") int page) throws IOException {
+        int pageSize = 10;
         List<Holiday> holidays = holidayService.loadHolidays(holidaysFile).stream()
                 .filter(h -> h.getType() == Holiday.Type.FLOATING && h.getDate().getMonthValue() == month)
+                .skip((long) page * pageSize)
+                .limit(pageSize)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(holidays);
     }
 
     /**
-     * Searches for holidays by name using a case-insensitive substring match.
+     * Searches for holidays by name using a case-insensitive substring match with pagination.
      *
      * @param keyword the text to search for within holiday names
-     * @return HTTP 200 with a list of holidays whose names contain the {@code keyword}; may be empty if no matches
+     * @param page the page number (0-based)
+     * @return HTTP 200 with a paginated list of holidays whose names contain the {@code keyword}; may be empty if no matches
      * @throws IOException if the holidays file cannot be read or parsed
      */
     @GetMapping("/search/{keyword}")
-    public ResponseEntity<List<Holiday>> searchHolidaysByName(@PathVariable String keyword) throws IOException {
+    public ResponseEntity<List<Holiday>> searchHolidaysByName(@PathVariable String keyword, @RequestParam(defaultValue = "0") int page) throws IOException {
+        int pageSize = 10;
         List<Holiday> holidays = holidayService.loadHolidays(holidaysFile).stream()
                 .filter(h -> h.getName().toLowerCase().contains(keyword.toLowerCase()))
+                .skip((long) page * pageSize)
+                .limit(pageSize)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(holidays);
     }
 }
-
