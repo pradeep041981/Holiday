@@ -65,10 +65,14 @@
     </repositories>
 
     <build>
+        <finalName>accentureHoliday</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <classifier/>
+                </configuration>
             </plugin>
             <!-- Ensure compilation with Java 17 -->
             <plugin>
